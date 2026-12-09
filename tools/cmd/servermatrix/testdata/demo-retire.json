@@ -1,0 +1,130 @@
+{
+  "versions": [
+    {
+      "version": "9.0.99",
+      "production_release": true,
+      "downloads": [
+        {
+          "arch": "x86_64",
+          "target": "amazon2023"
+        },
+        {
+          "arch": "x86_64",
+          "target": "debian13"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel10"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel8"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel9"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse15"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse16"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2204"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2404"
+        }
+      ]
+    },
+    {
+      "version": "9.0.98",
+      "production_release": true,
+      "downloads": [
+        {
+          "arch": "x86_64",
+          "target": "amazon2023"
+        },
+        {
+          "arch": "x86_64",
+          "target": "debian13"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel10"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel8"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel9"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse15"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse16"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2204"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2404"
+        }
+      ]
+    },
+    {
+      "version": "9.0.97",
+      "production_release": true,
+      "downloads": [
+        {
+          "arch": "x86_64",
+          "target": "amazon2023"
+        },
+        {
+          "arch": "x86_64",
+          "target": "debian13"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel10"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel8"
+        },
+        {
+          "arch": "x86_64",
+          "target": "rhel9"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse15"
+        },
+        {
+          "arch": "x86_64",
+          "target": "suse16"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2204"
+        },
+        {
+          "arch": "x86_64",
+          "target": "ubuntu2404"
+        }
+      ]
+    }
+  ]
+}

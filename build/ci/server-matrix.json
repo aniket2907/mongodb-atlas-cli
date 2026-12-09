@@ -58,7 +58,6 @@
     "suse15",
     "suse16",
     "ubuntu2204",
-    "ubuntu2404",
-    "ubuntu2604"
+    "ubuntu2404"
   ]
 }
