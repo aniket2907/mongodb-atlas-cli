@@ -5,7 +5,8 @@
     "rhel80",
     "rhel90",
     "suse15",
-    "ubuntu2204"
+    "ubuntu2204",
+    "ubuntu2004"
   ],
   "7.0": [
     "amazon2023",
@@ -37,7 +38,7 @@
     "ubuntu2204",
     "ubuntu2404"
   ],
-  "8.3": [
+  "9.0": [
     "amazon2023",
     "debian12",
     "debian13",
@@ -48,17 +49,8 @@
     "ubuntu2204",
     "ubuntu2404"
   ],
-  "9.0": [
-    "amazon2023",
-    "debian12",
-    "debian13",
-    "rhel10",
+  "5.0": [
     "rhel80",
-    "rhel90",
-    "suse15",
-    "suse16",
-    "ubuntu2204",
-    "ubuntu2404",
-    "ubuntu2604"
+    "ubuntu2004"
   ]
 }
