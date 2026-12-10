@@ -1,0 +1,84 @@
+# Throwaway demo for CLOUDP-486777. The previous-tag, matrix-diff and notes-body steps are copied verbatim from release.yaml.
+name: Demo CLOUDP-486777 release notes
+on:
+  push:
+    branches: [demo-486777-*]
+permissions: {}
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Determine previous release tag
+        id: previous
+        run: |
+          set -Eeou pipefail
+          # Support both the legacy 'atlascli/vX.Y.Z' and the new 'vX.Y.Z' tag formats.
+          PREVIOUS=$(git describe --tags --abbrev=0 --match 'v*' --match 'atlascli/v*' 2>/dev/null || true)
+          echo "tag=${PREVIOUS}" >> "$GITHUB_OUTPUT"
+      - name: Stub the Jira release notes query
+        id: notes
+        run: echo 'issues=[{"fields":{"Release Notes":"Example note from a CLOUDP ticket"}}]' >> "$GITHUB_OUTPUT"
+      - name: Diff the server matrix
+        id: matrix-diff
+        env:
+          PREVIOUS_TAG: ${{ steps.previous.outputs.tag }}
+          MATRIX: build/ci/server-matrix.json
+        run: |
+          set -Eeou pipefail
+          SECTION=""
+          if [[ -z "${PREVIOUS_TAG}" ]]; then
+            echo "No previous release tag; skipping server matrix changes."
+          elif ! git cat-file -e "${PREVIOUS_TAG}:${MATRIX}" 2>/dev/null; then
+            echo "${PREVIOUS_TAG} has no ${MATRIX}; skipping server matrix changes."
+          else
+            OLD=$(git show "${PREVIOUS_TAG}:${MATRIX}")
+            SECTION=$(jq -r --arg tag "${PREVIOUS_TAG}" --argjson old "${OLD}" '
+              . as $new
+              | ($old + $new | keys | sort_by(split(".") | map(tonumber)))
+              | map({v: ., added: (($new[.] // []) - ($old[.] // [])), removed: (($old[.] // []) - ($new[.] // []))})
+              | map(select(.added != [])) as $added
+              | map(select(.removed != [])) as $removed
+              | select($added != [] or $removed != [])
+              | "Server compatibility changes since \($tag). Please update the [Atlas CLI compatibility page|https://www.mongodb.com/docs/atlas/cli/current/compatibility/]:",
+                (if $added != [] then "Added:", ($added[] | "- MongoDB \(.v): \(.added | join(", "))") else empty end),
+                (if $removed != [] then "Removed:", ($removed[] | "- MongoDB \(.v): \(.removed | join(", "))") else empty end)
+            ' "${MATRIX}")
+          fi
+          {
+            echo "section<<EOF"
+            if [[ -n "${SECTION}" ]]; then echo "${SECTION}"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build release notes description
+        id: notes-body
+        env:
+          ISSUES: ${{ steps.notes.outputs.issues }}
+          VERSION: 1.61.0
+          PREVIOUS_TAG: ${{ steps.previous.outputs.tag }}
+          MATRIX_CHANGES: ${{ steps.matrix-diff.outputs.section }}
+        run: |
+          set -Eeou pipefail
+          {
+            echo "body<<EOF"
+            echo "Please use the [Atlas CLI Release Checklist|https://wiki.corp.mongodb.com/spaces/DOC/pages/165790822/Atlas+CLI+Release+Checklist] to publish these notes."
+            echo "If [~corry.root@mongodb.com] is available, please route this ticket to them for docs review."
+            echo ""
+            echo "Changes since the previous release: https://github.com/mongodb/mongodb-atlas-cli/compare/${PREVIOUS_TAG}...v${VERSION}"
+            echo ""
+            echo "List of changes extracted from Jira tickets:"
+            echo "${ISSUES}" | jq -r '.[] | select((.fields["Release Notes"] // "") != "") | "- " + .fields["Release Notes"]'
+            if [[ -n "${MATRIX_CHANGES}" ]]; then
+              echo ""
+              echo "${MATRIX_CHANGES}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Show the DOCSP description
+        env:
+          BODY: ${{ steps.notes-body.outputs.body }}
+        run: printf '## DOCSP description\n\n```\n%s\n```\n' "$BODY" >> "$GITHUB_STEP_SUMMARY"
